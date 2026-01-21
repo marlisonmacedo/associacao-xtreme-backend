@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Banco de dados SQL Server (Azure SQL Edge para compatibilidade ARM64/Mac M1/M2/M3)
+  sqlserver:
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    container_name: xtreme-backend-sqlserver
+    environment:
+      - ACCEPT_EULA=1
+      - MSSQL_SA_PASSWORD=XtremePass@2026
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - xtreme-backend-network
+
+  # Backend Spring Boot
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xtreme-backend
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:sqlserver://sqlserver:1433;databaseName=xtreme_db;encrypt=false;trustServerCertificate=true
+      - SPRING_DATASOURCE_USERNAME=sa
+      - SPRING_DATASOURCE_PASSWORD=XtremePass@2026
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    ports:
+      - "8080:8080"
+    depends_on:
+      - sqlserver
+    networks:
+      - xtreme-backend-network
+    restart: on-failure
+
+networks:
+  xtreme-backend-network:
+    driver: bridge
+
+volumes:
+  sqlserver_data:
