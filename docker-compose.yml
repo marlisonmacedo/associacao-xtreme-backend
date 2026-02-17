@@ -32,11 +32,14 @@ services:
       - sqlserver
     networks:
       - xtreme-backend-network
+      - xtreme-network
     restart: on-failure
 
 networks:
   xtreme-backend-network:
     driver: bridge
+  xtreme-network:
+    external: true
 
 volumes:
   sqlserver_data:
